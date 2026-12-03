@@ -1,57 +1,50 @@
 {
   "name": "unocss-build-themes",
-  "type": "module",
   "version": "0.1.1",
-  "packageManager": "pnpm@12.16.1",
   "description": "Build-time themes for UnoCSS: remove inactive theme classes from HTML, JS and CSS, one build per white-label customer",
-  "author": "Andrii Bohdanov",
-  "license": "MIT",
+  "keywords": [
+    "build-time",
+    "multi-tenant",
+    "themes",
+    "theming",
+    "unocss",
+    "unocss-transformer",
+    "white-label"
+  ],
   "homepage": "https://github.com/AndrewBogdanovTSS/unocss-build-themes#readme",
+  "bugs": {
+    "url": "https://github.com/AndrewBogdanovTSS/unocss-build-themes/issues"
+  },
+  "license": "MIT",
+  "author": "Andrii Bohdanov",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/AndrewBogdanovTSS/unocss-build-themes.git"
   },
-  "bugs": {
-    "url": "https://github.com/AndrewBogdanovTSS/unocss-build-themes/issues"
-  },
-  "keywords": [
-    "unocss",
-    "unocss-transformer",
-    "themes",
-    "theming",
-    "white-label",
-    "multi-tenant",
-    "build-time"
+  "files": [
+    "dist"
   ],
+  "type": "module",
   "sideEffects": false,
+  "types": "./dist/index.d.mts",
   "exports": {
     ".": "./dist/index.mjs",
     "./package.json": "./package.json"
   },
-  "types": "./dist/index.d.mts",
-  "files": [
-    "dist"
-  ],
   "scripts": {
-    "build": "tsdown",
-    "dev": "tsdown --watch",
-    "lint": "eslint .",
-    "lint:fix": "eslint . --fix",
+    "build": "vp pack",
+    "dev": "vp pack --watch",
+    "lint": "vp check",
+    "lint:fix": "vp check --fix",
     "typecheck": "tsc --noEmit",
-    "test": "vitest",
+    "test": "vp test",
     "play": "pnpm -C playground dev",
     "compare": "pnpm -C playground compare",
     "release": "bumpp",
     "prepublishOnly": "pnpm build"
   },
-  "peerDependencies": {
-    "@unocss/core": ">=66.12.0"
-  },
   "devDependencies": {
-    "@antfu/eslint-config": "^9.5.1",
     "@arethetypeswrong/core": "^0.18.5",
-    "@eslint/js": "^10.0.1",
-    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.11",
     "@unocss/core": "^66.13.0",
     "@unocss/preset-attributify": "^66.13.0",
@@ -61,12 +54,13 @@
     "@unocss/transformer-directives": "^66.13.0",
     "@unocss/transformer-variant-group": "^66.13.0",
     "bumpp": "^12.3.0",
-    "eslint": "^10.16.0",
     "magic-string": "^1.4.5",
     "publint": "^0.3.25",
-    "tsdown": "^0.23.8",
     "typescript": "6.0.3",
-    "typescript-eslint": "^8.74.0",
-    "vitest": "^5.1.2"
-  }
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@unocss/core": ">=66.12.0"
+  },
+  "packageManager": "pnpm@12.16.1"
 }

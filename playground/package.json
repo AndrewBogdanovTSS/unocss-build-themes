@@ -1,17 +1,18 @@
 {
   "name": "playground",
-  "type": "module",
   "private": true,
+  "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview",
+    "dev": "vp dev",
+    "build": "vp build",
+    "preview": "vp preview",
     "compare": "node compare.mjs"
   },
   "devDependencies": {
     "unocss": "^66.13.0",
     "unocss-build-themes": "workspace:*",
-    "vite": "^8.4.1"
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
   },
   "stackblitz": {
     "installDependencies": false,

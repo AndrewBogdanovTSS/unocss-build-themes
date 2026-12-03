@@ -24,23 +24,22 @@ const options = {
 const runtime = process.env.THEMES === 'runtime'
 
 function runtimeThemeVariants(): Variant[] {
-  return Object.entries(facets).flatMap(([facet, values]) => values.map((value): Variant => ({
-    name: `runtime-theme:${value}`,
-    match: matcher => matcher.startsWith(`${value}:`)
-      ? { matcher: matcher.slice(value.length + 1), selector: s => `[data-${facet}="${value}"] ${s}` }
-      : undefined,
-  })))
+  return Object.entries(facets).flatMap(([facet, values]) =>
+    values.map((value): Variant => ({
+      name: `runtime-theme:${value}`,
+      match: matcher =>
+        matcher.startsWith(`${value}:`)
+          ? { matcher: matcher.slice(value.length + 1), selector: s => `[data-${facet}="${value}"] ${s}` }
+          : undefined,
+    })),
+  )
 }
 
 export default defineConfig({
-  presets: [
-    presetWind3(),
-  ],
+  presets: [presetWind3()],
   variants: runtime
     ? runtimeThemeVariants()
-    // Lets editor tooling recognize facet values. Builds never see them.
-    : variantBuildThemes(options),
-  transformers: runtime
-    ? []
-    : [transformerBuildThemes(options)],
+    : // Lets editor tooling recognize facet values. Builds never see them.
+      variantBuildThemes(options),
+  transformers: runtime ? [] : [transformerBuildThemes(options)],
 })

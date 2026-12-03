@@ -12,7 +12,7 @@ const editions = ['standard', 'premium']
 
 function build(label, env) {
   const outDir = join('dist', label)
-  execSync('npx vite build --logLevel error', {
+  execSync('vp build --logLevel error', {
     stdio: 'inherit',
     env: { ...process.env, ...env, OUT_DIR: outDir },
   })
@@ -33,17 +33,23 @@ function measure(dir) {
   }
 }
 
+/** @type {[label: string, sizes: ReturnType<typeof build>][]} */
 const rows = [['runtime themes (all)', build('runtime', { THEMES: 'runtime' })]]
 for (const client of clients) {
   for (const edition of editions)
-    rows.push([`build themes: ${client} + ${edition}`, build(`${client}-${edition}`, { CLIENT: client, EDITION: edition })])
+    rows.push([
+      `build themes: ${client} + ${edition}`,
+      build(`${client}-${edition}`, { CLIENT: client, EDITION: edition }),
+    ])
 }
 
 const kb = n => `${(n / 1024).toFixed(2)} kB`
-const pct = (n, base) => base === n ? '' : ` (${Math.round((n / base - 1) * 100)}%)`
+const pct = (n, base) => (base === n ? '' : ` (${Math.round((n / base - 1) * 100)}%)`)
 const [, base] = rows[0]
 
 const lines = ['', '| Build | HTML | HTML gzip | CSS | CSS gzip |', '| --- | --- | --- | --- | --- |']
 for (const [label, m] of rows)
-  lines.push(`| ${label} | ${kb(m.html)}${pct(m.html, base.html)} | ${kb(m.htmlGzip)}${pct(m.htmlGzip, base.htmlGzip)} | ${kb(m.css)}${pct(m.css, base.css)} | ${kb(m.cssGzip)}${pct(m.cssGzip, base.cssGzip)} |`)
+  lines.push(
+    `| ${label} | ${kb(m.html)}${pct(m.html, base.html)} | ${kb(m.htmlGzip)}${pct(m.htmlGzip, base.htmlGzip)} | ${kb(m.css)}${pct(m.css, base.css)} | ${kb(m.cssGzip)}${pct(m.cssGzip, base.cssGzip)} |`,
+  )
 process.stdout.write(`${lines.join('\n')}\n`)
