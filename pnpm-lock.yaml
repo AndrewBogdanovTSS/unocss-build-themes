@@ -203,7 +203,7 @@ importers:
         specifier: ^10.13.0
         version: 10.14.0(jiti@2.7.0)
       magic-string:
-        specifier: ^1.4.4
+        specifier: ^1.4.5
         version: 1.4.5
       publint:
         specifier: ^0.3.25
