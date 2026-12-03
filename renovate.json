@@ -6,6 +6,16 @@
     {
       "groupName": "unocss",
       "matchPackageNames": ["unocss", "@unocss/**"]
+    },
+    {
+      "description": "Peer ranges are part of the published package: raising them would drop support for older versions without need. Change them by hand.",
+      "matchDepTypes": ["peerDependencies"],
+      "enabled": false
+    },
+    {
+      "description": "TypeScript is pinned to a prerelease, which makes Renovate follow its nightly builds. Allow betas, release candidates and stable versions only.",
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "!/-dev\\./"
     }
   ]
 }
