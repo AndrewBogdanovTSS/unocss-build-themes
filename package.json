@@ -62,7 +62,7 @@
     "eslint": "^10.13.0",
     "magic-string": "^1.4.5",
     "publint": "^0.3.25",
-    "tsdown": "^0.23.2",
+    "tsdown": "^0.23.8",
     "typescript": "6.0.3",
     "vitest": "^5.0.5"
   }
