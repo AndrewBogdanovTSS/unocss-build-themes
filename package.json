@@ -51,19 +51,19 @@
     "@antfu/eslint-config": "^9.5.1",
     "@arethetypeswrong/core": "^0.18.5",
     "@types/node": "^26.6.11",
-    "@unocss/core": "^66.12.0",
-    "@unocss/preset-attributify": "^66.12.0",
-    "@unocss/preset-mini": "^66.12.0",
-    "@unocss/transformer-attributify-jsx": "^66.12.0",
-    "@unocss/transformer-compile-class": "^66.12.0",
-    "@unocss/transformer-directives": "^66.12.0",
-    "@unocss/transformer-variant-group": "^66.12.0",
+    "@unocss/core": "^66.13.0",
+    "@unocss/preset-attributify": "^66.13.0",
+    "@unocss/preset-mini": "^66.13.0",
+    "@unocss/transformer-attributify-jsx": "^66.13.0",
+    "@unocss/transformer-compile-class": "^66.13.0",
+    "@unocss/transformer-directives": "^66.13.0",
+    "@unocss/transformer-variant-group": "^66.13.0",
     "bumpp": "^12.3.0",
-    "eslint": "^10.13.0",
+    "eslint": "^10.16.0",
     "magic-string": "^1.4.5",
     "publint": "^0.3.25",
     "tsdown": "^0.23.8",
     "typescript": "6.0.3",
-    "vitest": "^5.0.5"
+    "vitest": "^5.1.2"
   }
 }
