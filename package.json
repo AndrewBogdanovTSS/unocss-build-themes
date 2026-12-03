@@ -62,5 +62,5 @@
   "peerDependencies": {
     "@unocss/core": ">=66.12.0"
   },
-  "packageManager": "pnpm@12.16.1"
+  "packageManager": "pnpm@12.26.0"
 }
