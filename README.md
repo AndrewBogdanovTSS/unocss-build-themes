@@ -197,12 +197,8 @@ const options = {
 }
 
 export default defineConfig({
-  variants: [
-    ...variantBuildThemes(options),
-  ],
-  transformers: [
-    transformerBuildThemes(options),
-  ],
+  variants: [...variantBuildThemes(options)],
+  transformers: [transformerBuildThemes(options)],
 })
 ```
 

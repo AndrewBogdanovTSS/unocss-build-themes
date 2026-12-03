@@ -1,17 +1,26 @@
 // Copies of UnoCSS internals the tests need. They live in the UnoCSS monorepo
 // (`virtual-shared/integration`) and are not published as packages.
-import type { SourceCodeTransformer, SourceCodeTransformerEnforce, UnocssPluginContext, UnoGenerator } from '@unocss/core'
+import type {
+  SourceCodeTransformer,
+  SourceCodeTransformerEnforce,
+  UnocssPluginContext,
+  UnoGenerator,
+} from '@unocss/core'
 import { collapseVariantGroup, notNull, parseVariantGroup, splitVariantGroupBody } from '@unocss/core'
 import MagicString from 'magic-string'
 
 const IGNORE_COMMENT = '@unocss-ignore'
 const SKIP_START_COMMENT = '@unocss-skip-start'
 const SKIP_END_COMMENT = '@unocss-skip-end'
-// eslint-disable-next-line regexp/no-super-linear-backtracking, regexp/no-useless-lazy, regexp/optimal-quantifier-concatenation, regexp/no-lazy-ends
-const SKIP_COMMENT_RE = new RegExp(`(\/\/\\s*?${SKIP_START_COMMENT}\\s*?|\\/\\*\\s*?${SKIP_START_COMMENT}\\s*?\\*\\/|<!--\\s*?${SKIP_START_COMMENT}\\s*?-->)[\\s\\S]*?(\/\/\\s*?${SKIP_END_COMMENT}\\s*?|\\/\\*\\s*?${SKIP_END_COMMENT}\\s*?\\*\\/|<!--\\s*?${SKIP_END_COMMENT}\\s*?-->)`, 'g')
+const SKIP_COMMENT_RE = new RegExp(
+  `(//\\s*?${SKIP_START_COMMENT}\\s*?|\\/\\*\\s*?${SKIP_START_COMMENT}\\s*?\\*\\/|<!--\\s*?${SKIP_START_COMMENT}\\s*?-->)[\\s\\S]*?(//\\s*?${SKIP_END_COMMENT}\\s*?|\\/\\*\\s*?${SKIP_END_COMMENT}\\s*?\\*\\/|<!--\\s*?${SKIP_END_COMMENT}\\s*?-->)`,
+  'g',
+)
 
 /** Default `pipeline.include` of the UnoCSS integrations. */
-export const defaultPipelineInclude: RegExp[] = [/\.(vue|svelte|[jt]sx|vine.ts|mdx?|astro|elm|php|phtml|marko|html)($|\?)/]
+export const defaultPipelineInclude: RegExp[] = [
+  /\.(vue|svelte|[jt]sx|vine.ts|mdx?|astro|elm|php|phtml|marko|html)($|\?)/,
+]
 
 /**
  * Runs the configured transformers of one `enforce` stage the way the UnoCSS
@@ -23,13 +32,12 @@ export async function applyTransformers(
   id: string,
   enforce: SourceCodeTransformerEnforce = 'default',
 ): Promise<{ code: string } | undefined> {
-  if (original.includes(IGNORE_COMMENT))
-    return
+  if (original.includes(IGNORE_COMMENT)) return
 
-  const transformers = (ctx.uno.config.transformers ?? [])
-    .filter((t: SourceCodeTransformer) => (t.enforce || 'default') === enforce)
-  if (!transformers.length)
-    return
+  const transformers = (ctx.uno.config.transformers ?? []).filter(
+    (t: SourceCodeTransformer) => (t.enforce || 'default') === enforce,
+  )
+  if (!transformers.length) return
 
   let code = original
   const skipMap = new Map<string, string>()
@@ -37,14 +45,11 @@ export async function applyTransformers(
 
   for (const t of transformers) {
     if (t.idFilter) {
-      if (!t.idFilter(id))
-        continue
-    }
-    else if (!ctx.filter(code, id)) {
+      if (!t.idFilter(id)) continue
+    } else if (!ctx.filter(code, id)) {
       continue
     }
-    if (t.codeFilter && !t.codeFilter(code, id))
-      continue
+    if (t.codeFilter && !t.codeFilter(code, id)) continue
 
     s ??= new MagicString(transformSkipCode(code, skipMap))
     await t.transform(s, id, ctx)
@@ -54,8 +59,7 @@ export async function applyTransformers(
     }
   }
 
-  if (code !== original)
-    return { code }
+  if (code !== original) return { code }
 }
 
 function transformSkipCode(code: string, map: Map<string, string>) {
@@ -69,8 +73,7 @@ function transformSkipCode(code: string, map: Map<string, string>) {
 }
 
 function restoreSkipCode(code: string, map: Map<string, string>) {
-  for (const [key, matched] of map.entries())
-    code = code.replaceAll(key, matched)
+  for (const [key, matched] of map.entries()) code = code.replaceAll(key, matched)
   return code
 }
 
@@ -81,16 +84,14 @@ function restoreSkipCode(code: string, map: Map<string, string>) {
 export async function sortRules(rules: string, uno: UnoGenerator): Promise<string> {
   const unknown: string[] = []
 
-  if (!uno.config.details)
-    uno.config.details = true
+  if (!uno.config.details) uno.config.details = true
 
   const expandedResult = parseVariantGroup(rules)
   rules = expandedResult.expanded
 
   const result: Array<[number, string] | undefined> = []
   for (const i of splitVariantGroupBody(rules).map(item => item.value)) {
-    if (!i)
-      continue
+    if (!i) continue
     const token = await uno.parseToken(i)
     if (token == null) {
       unknown.push(i)
@@ -103,12 +104,11 @@ export async function sortRules(rules: string, uno: UnoGenerator): Promise<strin
 
   let sorted = result
     .filter(notNull)
-    .sort((a, b) => (a[0] - b[0]) || a[1].localeCompare(b[1]))
+    .sort((a, b) => a[0] - b[0] || a[1].localeCompare(b[1]))
     .map(i => i[1])
     .join(' ')
 
-  if (expandedResult.prefixes.length)
-    sorted = collapseVariantGroup(sorted, expandedResult.prefixes)
+  if (expandedResult.prefixes.length) sorted = collapseVariantGroup(sorted, expandedResult.prefixes)
 
   return [...unknown, sorted].join(' ').trim()
 }

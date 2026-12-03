@@ -49,7 +49,26 @@ const VARIANT_NAME_PREFIX = `${TRANSFORMER_NAME}:`
  * `>` ends a valueless attributify attribute (`<div acme:c-red>`); no variant
  * starts with it.
  */
-const TERMINATORS = new Set([' ', '\t', '\n', '\r', '\f', '\v', '"', '\'', '`', ';', '{', '}', ',', '(', ')', '[', ']', '>'])
+const TERMINATORS = new Set([
+  ' ',
+  '\t',
+  '\n',
+  '\r',
+  '\f',
+  '\v',
+  '"',
+  "'",
+  '`',
+  ';',
+  '{',
+  '}',
+  ',',
+  '(',
+  ')',
+  '[',
+  ']',
+  '>',
+])
 
 /**
  * The longest bracketed or parenthesized value the scanner looks through, so
@@ -69,7 +88,7 @@ function isSpace(char: string | undefined) {
 }
 
 function isQuote(char: string | undefined) {
-  return char === '"' || char === '\'' || char === '`'
+  return char === '"' || char === "'" || char === '`'
 }
 
 /** A closing tag ends a token: `<p>globex:c-blue</p>`. */
@@ -88,23 +107,18 @@ function closeBracket(code: string, start: number): number {
   const limit = Math.min(code.length, start + MAX_VALUE_LENGTH)
   for (let i = start; i < limit; i++) {
     const char = code[i]
-    if (isSpace(char) || char === '`')
-      return -1
+    if (isSpace(char) || char === '`') return -1
     if (char === '\\') {
       i++
       continue
     }
     if (quote) {
-      if (char === quote)
-        quote = ''
+      if (char === quote) quote = ''
       continue
     }
-    if (char === '\'' || char === '"')
-      quote = char
-    else if (char === '[')
-      depth++
-    else if (char === ']' && --depth === 0)
-      return i + 1
+    if (char === "'" || char === '"') quote = char
+    else if (char === '[') depth++
+    else if (char === ']' && --depth === 0) return i + 1
   }
   return -1
 }
@@ -117,9 +131,17 @@ function closeParen(code: string, start: number): number {
   const limit = Math.min(code.length, start + MAX_VALUE_LENGTH)
   for (let i = start + 1; i < limit; i++) {
     const char = code[i]
-    if (char === ')')
-      return i + 1
-    if (isSpace(char) || char === '(' || char === '"' || char === '\'' || char === '`' || char === ';' || char === '{' || char === '}')
+    if (char === ')') return i + 1
+    if (
+      isSpace(char) ||
+      char === '(' ||
+      char === '"' ||
+      char === "'" ||
+      char === '`' ||
+      char === ';' ||
+      char === '{' ||
+      char === '}'
+    )
       return -1
   }
   return -1
@@ -136,15 +158,12 @@ function createBracketCheck(code: string) {
   let nextBreak = -2
   const breakRE = /[\s`]/g
   return (start: number): boolean => {
-    if (nextClose === -2 || (nextClose !== -1 && nextClose < start))
-      nextClose = code.indexOf(']', start)
+    if (nextClose === -2 || (nextClose !== -1 && nextClose < start)) nextClose = code.indexOf(']', start)
     if (nextBreak === -2 || (nextBreak !== -1 && nextBreak < start)) {
       breakRE.lastIndex = start
       nextBreak = breakRE.exec(code)?.index ?? -1
     }
-    return nextClose !== -1
-      && (nextBreak === -1 || nextClose < nextBreak)
-      && nextClose - start < MAX_VALUE_LENGTH
+    return nextClose !== -1 && (nextBreak === -1 || nextClose < nextBreak) && nextClose - start < MAX_VALUE_LENGTH
   }
 }
 
@@ -170,27 +189,22 @@ function* scanTokens(code: string): Generator<[start: number, end: number]> {
         }
         break
       }
-      if (isClosingTag(code, end))
-        break
+      if (isClosingTag(code, end)) break
       if (char === '[') {
         // `['acme:a', x]` is an array of class strings, not an arbitrary variant.
-        if (end === start && (code[end + 1] === '\'' || code[end + 1] === '"'))
-          break
+        if (end === start && (code[end + 1] === "'" || code[end + 1] === '"')) break
         const close = canClose(end) ? closeBracket(code, end) : -1
-        if (close < 0)
-          break
+        if (close < 0) break
         end = close
         continue
       }
       if (char === '(' && end > start && (code[end - 1] === '-' || code[end - 1] === ':')) {
         const close = closeParen(code, end)
-        if (close < 0)
-          break
+        if (close < 0) break
         end = close
         continue
       }
-      if (TERMINATORS.has(char))
-        break
+      if (TERMINATORS.has(char)) break
       end++
     }
 
@@ -200,10 +214,8 @@ function* scanTokens(code: string): Generator<[start: number, end: number]> {
     }
     i = end
     // A JSX self-closing slash is not part of the class: `<Card acme:c-red/>`.
-    while (end > start && code[end - 1] === '/')
-      end--
-    if (end > start)
-      yield [start, end]
+    while (end > start && code[end - 1] === '/') end--
+    if (end > start) yield [start, end]
   }
 }
 
@@ -223,16 +235,12 @@ function closeBrace(code: string, start: number): number {
       continue
     }
     if (quote) {
-      if (char === quote)
-        quote = ''
+      if (char === quote) quote = ''
       continue
     }
-    if (char === '\'' || char === '"')
-      quote = char
-    else if (char === '{')
-      depth++
-    else if (char === '}' && --depth === 0)
-      return i + 1
+    if (char === "'" || char === '"') quote = char
+    else if (char === '{') depth++
+    else if (char === '}' && --depth === 0) return i + 1
   }
   return -1
 }
@@ -258,16 +266,13 @@ function createInterpolationEnd(code: string) {
           queriedFrom = i
           nextClose = code.indexOf('}', i)
         }
-        if (nextClose === -1 || nextClose - i >= MAX_INTERPOLATION_LENGTH)
-          return -1
+        if (nextClose === -1 || nextClose - i >= MAX_INTERPOLATION_LENGTH) return -1
         const close = closeBrace(code, i)
-        if (close < 0)
-          return -1
+        if (close < 0) return -1
         i = close
         continue
       }
-      if (char === '\\' || TERMINATORS.has(char) || isClosingTag(code, i))
-        break
+      if (char === '\\' || TERMINATORS.has(char) || isClosingTag(code, i)) break
       i++
     }
     return i
@@ -291,21 +296,28 @@ function resolveFacets(options: TransformerBuildThemesOptions): ResolvedFacets {
 
     for (const value of values) {
       if (!NAME_RE.test(value))
-        throw new Error(`[unocss-build-themes] Invalid value "${value}" in facet "${facet}": use letters, digits, "-" or "_", starting with a letter.`)
+        throw new Error(
+          `[unocss-build-themes] Invalid value "${value}" in facet "${facet}": use letters, digits, "-" or "_", starting with a letter.`,
+        )
       const owner = seen.get(value)
       if (owner !== undefined)
-        throw new Error(`[unocss-build-themes] Value "${value}" is listed in both facets "${owner}" and "${facet}". Values must be unique across facets.`)
+        throw new Error(
+          `[unocss-build-themes] Value "${value}" is listed in both facets "${owner}" and "${facet}". Values must be unique across facets.`,
+        )
       seen.set(value, facet)
     }
 
     const current = active[facet]
     if (current === undefined)
-      throw new Error(`[unocss-build-themes] No active value for facet "${facet}". Expected one of: ${values.join(', ')}.`)
+      throw new Error(
+        `[unocss-build-themes] No active value for facet "${facet}". Expected one of: ${values.join(', ')}.`,
+      )
     if (!values.includes(current))
-      throw new Error(`[unocss-build-themes] Active value "${current}" is not listed in facet "${facet}". Expected one of: ${values.join(', ')}.`)
+      throw new Error(
+        `[unocss-build-themes] Active value "${current}" is not listed in facet "${facet}". Expected one of: ${values.join(', ')}.`,
+      )
 
-    for (const value of values)
-      (value === current ? activeSet : inactiveSet).add(value)
+    for (const value of values) (value === current ? activeSet : inactiveSet).add(value)
   }
 
   for (const facet of Object.keys(active)) {
@@ -333,20 +345,16 @@ function splitSegments(token: string): string[] {
       continue
     }
     if (quote) {
-      if (char === quote)
-        quote = ''
+      if (char === quote) quote = ''
       continue
     }
-    if (depth > 0 && (char === '\'' || char === '"')) {
+    if (depth > 0 && (char === "'" || char === '"')) {
       quote = char
-    }
-    else if (char === '[' || char === '(') {
+    } else if (char === '[' || char === '(') {
       depth++
-    }
-    else if (char === ']' || char === ')') {
+    } else if (char === ']' || char === ')') {
       depth = Math.max(0, depth - 1)
-    }
-    else if (char === ':' && depth === 0) {
+    } else if (char === ':' && depth === 0) {
       segments.push(token.slice(start, i))
       start = i + 1
     }
@@ -363,14 +371,10 @@ function groupSeparator(group: string): string | undefined {
   let depth = 0
   for (let i = 0; i < group.length; i++) {
     const char = group[i]
-    if (char === '\\')
-      i++
-    else if (char === '[')
-      depth++
-    else if (char === ']')
-      depth = Math.max(0, depth - 1)
-    else if (char === '(' && depth === 0)
-      return group[i - 1]
+    if (char === '\\') i++
+    else if (char === '[') depth++
+    else if (char === ']') depth = Math.max(0, depth - 1)
+    else if (char === '(' && depth === 0) return group[i - 1]
   }
   return undefined
 }
@@ -384,8 +388,7 @@ function groupSeparator(group: string): string | undefined {
 function resolveClass(token: string, facets: ResolvedFacets): string | null | undefined {
   const important = token.startsWith('!') ? '!' : ''
   const segments = splitSegments(important ? token.slice(1) : token)
-  if (segments.length < 2)
-    return undefined
+  if (segments.length < 2) return undefined
 
   const utility = segments.at(-1)!
   const variants = segments.slice(0, -1)
@@ -393,18 +396,14 @@ function resolveClass(token: string, facets: ResolvedFacets): string | null | un
   // `acme: true`, `acme://host` and `a::b` are not classes. A trailing `=` is an
   // attribute name followed by something other than a quoted value, such as a
   // Svelte `class:acme:c-red={on}` directive, which is left alone.
-  if (!utility || utility.startsWith('/') || utility.endsWith('=') || variants.some(v => !v))
-    return undefined
+  if (!utility || utility.startsWith('/') || utility.endsWith('=') || variants.some(v => !v)) return undefined
 
   let hasActive = false
   for (const variant of variants) {
-    if (facets.inactive.has(variant))
-      return null
-    if (facets.active.has(variant))
-      hasActive = true
+    if (facets.inactive.has(variant)) return null
+    if (facets.active.has(variant)) hasActive = true
   }
-  if (!hasActive)
-    return undefined
+  if (!hasActive) return undefined
 
   return important + [...variants.filter(v => !facets.active.has(v)), utility].join(':')
 }
@@ -416,14 +415,11 @@ function resolveClass(token: string, facets: ResolvedFacets): string | null | un
  */
 function removalRange(code: string, start: number, end: number): [number, number] {
   let after = end
-  while (after < code.length && /\s/.test(code[after]))
-    after++
-  if (after > end)
-    return [start, after]
+  while (after < code.length && /\s/.test(code[after])) after++
+  if (after > end) return [start, after]
 
   let before = start
-  while (before > 0 && /[ \t]/.test(code[before - 1]))
-    before--
+  while (before > 0 && /[ \t]/.test(code[before - 1])) before--
   return [before, end]
 }
 
@@ -457,8 +453,7 @@ export default function transformerBuildThemes(options: TransformerBuildThemesOp
     idFilter: () => true,
     codeFilter: code => prefixRE.test(code),
     async transform(s, id, ctx) {
-      if (ctx?.filter && !cssIdRE.test(id) && !ctx.filter(s.original, id))
-        return
+      if (ctx?.filter && !cssIdRE.test(id) && !ctx.filter(s.original, id)) return
 
       const uno = ctx?.uno
       if (uno) {
@@ -486,19 +481,16 @@ export default function transformerBuildThemes(options: TransformerBuildThemesOp
         for (const [offset, group] of [...groupsByOffset].sort(([a], [b]) => a - b)) {
           const end = offset + group.length
           const text = code.slice(offset, end)
-          if (!prefixRE.test(code.slice(Math.max(0, offset - 1), end)))
-            continue
+          if (!prefixRE.test(code.slice(Math.max(0, offset - 1), end))) continue
           // `acme:bg-(--accent)` is a CSS variable value, not a group. If
           // `transformerVariantGroup` runs later, it expands it the same way.
-          if (group.items.length < 2 && groupSeparator(text) === '-')
-            continue
+          if (group.items.length < 2 && groupSeparator(text) === '-') continue
           groupRanges.push([offset, end])
 
           const kept: string[] = []
           for (const item of group.items) {
             const resolved = resolveClass(item.className, facets)
-            if (resolved !== null)
-              kept.push(resolved ?? item.className)
+            if (resolved !== null) kept.push(resolved ?? item.className)
           }
           edits.push({ start: offset, end, value: kept.length ? kept.join(' ') : null })
         }
@@ -510,17 +502,13 @@ export default function transformerBuildThemes(options: TransformerBuildThemesOp
       // inside it are skipped.
       let skipUntil = 0
       for (const [start, end] of scanTokens(code)) {
-        if (start < skipUntil)
-          continue
-        while (groupIndex < groupRanges.length && groupRanges[groupIndex][1] <= start)
-          groupIndex++
+        if (start < skipUntil) continue
+        while (groupIndex < groupRanges.length && groupRanges[groupIndex][1] <= start) groupIndex++
         const group = groupRanges[groupIndex]
-        if (group && start < group[1] && end > group[0])
-          continue
+        if (group && start < group[1] && end > group[0]) continue
 
         const token = code.slice(start, end)
-        if (!prefixRE.test(token))
-          continue
+        if (!prefixRE.test(token)) continue
 
         // A class completed by an interpolation: `globex:text-${size}`, or
         // `globex:text-{size}` in Svelte. An inactive class is removed with the
@@ -535,8 +523,7 @@ export default function transformerBuildThemes(options: TransformerBuildThemesOp
               edits.push({ start, end: tail, value: null })
               skipUntil = tail
             }
-          }
-          else if (resolved !== undefined) {
+          } else if (resolved !== undefined) {
             edits.push({ start, end, value: resolved })
           }
           continue
@@ -546,36 +533,32 @@ export default function transformerBuildThemes(options: TransformerBuildThemesOp
         // `acme:text="red"`: the active values leave the name, and an inactive
         // one removes the attribute with its value.
         const quote = code[end]
-        if (token.endsWith('=') && (quote === '"' || quote === '\'')) {
+        if (token.endsWith('=') && (quote === '"' || quote === "'")) {
           const close = code.indexOf(quote, end + 1)
           const resolved = close < 0 ? undefined : resolveClass(token.slice(0, -1), facets)
           if (resolved === null) {
             edits.push({ start, end: close + 1, value: null })
             skipUntil = close + 1
-          }
-          else if (resolved !== undefined) {
+          } else if (resolved !== undefined) {
             edits.push({ start, end: end - 1, value: resolved })
           }
           continue
         }
 
         const resolved = resolveClass(token, facets)
-        if (resolved !== undefined)
-          edits.push({ start, end, value: resolved })
+        if (resolved !== undefined) edits.push({ start, end, value: resolved })
       }
 
       dropOverlapping(edits)
 
-      await removeEmptied(code, edits, async (name) => {
+      await removeEmptied(code, edits, async name => {
         const attributify = uno?.config.presets.find(preset => preset.name === '@unocss/preset-attributify')
-        if (!attributify || attributify.options?.nonValuedAttribute === false)
-          return false
+        if (!attributify || attributify.options?.nonValuedAttribute === false) return false
         // The name as it is after this transform (`acme:border` -> `border`),
         // in the form the attributify extractor gives an empty attribute, so
         // that its prefix options apply.
         const resolved = resolveClass(name, facets)
-        if (resolved === null)
-          return false
+        if (resolved === null) return false
         return !!(await uno!.parseToken(`[${resolved ?? name}=""]`))
       })
 
@@ -616,8 +599,7 @@ function dropOverlapping(edits: Edit[]) {
   let kept = 0
   let reach = -1
   for (const edit of edits) {
-    if (edit.start < reach)
-      continue
+    if (edit.start < reach) continue
     edits[kept++] = edit
     reach = edit.end
   }
@@ -685,8 +667,7 @@ function* findStatements(code: string): Generator<Container> {
     let end = stop !== -1 && code[stop] === ';' ? stop + 1 : bodyEnd
     // Whitespace before a closing `}` is left to the removal range, so that a
     // statement at the end of a block keeps the space before it.
-    while (end > match.index && isSpace(code[end - 1]))
-      end--
+    while (end > match.index && isSpace(code[end - 1])) end--
     yield { start: match.index, end, bodyStart, bodyEnd }
     STATEMENT_HEAD_RE.lastIndex = Math.max(bodyEnd, match.index + 1)
   }
@@ -707,8 +688,7 @@ const BINDING_RE = /^(?:[:@#]|v-bind:|v-on:)/
  * Containers that keep anything besides whitespace and quotes are left alone.
  */
 async function removeEmptied(code: string, edits: Edit[], isUtilityAttribute: (name: string) => Promise<boolean>) {
-  if (!edits.some(edit => edit.value === null))
-    return
+  if (!edits.some(edit => edit.value === null)) return
 
   // Edits never overlap, so sorted by start they are also sorted by end.
   edits.sort((a, b) => a.start - b.start)
@@ -717,14 +697,11 @@ async function removeEmptied(code: string, edits: Edit[], isUtilityAttribute: (n
     let high = edits.length
     while (low < high) {
       const middle = (low + high) >> 1
-      if (edits[middle].start < start)
-        low = middle + 1
-      else
-        high = middle
+      if (edits[middle].start < start) low = middle + 1
+      else high = middle
     }
     const within: Edit[] = []
-    for (let i = low; i < edits.length && edits[i].end <= end; i++)
-      within.push(edits[i])
+    for (let i = low; i < edits.length && edits[i].end <= end; i++) within.push(edits[i])
     return within
   }
 
@@ -733,8 +710,7 @@ async function removeEmptied(code: string, edits: Edit[], isUtilityAttribute: (n
   for (const containers of [findAttributes(code), findStatements(code)]) {
     for (const { start, end, bodyStart, bodyEnd, name } of containers) {
       const inside = editsWithin(bodyStart, bodyEnd)
-      if (!inside.length || inside.some(edit => edit.value !== null || replaced.has(edit)))
-        continue
+      if (!inside.length || inside.some(edit => edit.value !== null || replaced.has(edit))) continue
 
       let remaining = ''
       let at = bodyStart
@@ -743,28 +719,22 @@ async function removeEmptied(code: string, edits: Edit[], isUtilityAttribute: (n
         at = edit.end
       }
       remaining += code.slice(at, bodyEnd)
-      if (/[^\s"']/.test(remaining))
-        continue
+      if (/[^\s"']/.test(remaining)) continue
 
-      if (name !== undefined && (BINDING_RE.test(name) || !await isUtilityAttribute(name)))
-        continue
+      if (name !== undefined && (BINDING_RE.test(name) || !(await isUtilityAttribute(name)))) continue
 
-      for (const edit of editsWithin(start, end))
-        replaced.add(edit)
+      for (const edit of editsWithin(start, end)) replaced.add(edit)
       removals.push({ start, end, value: null })
     }
   }
 
-  if (!removals.length)
-    return
+  if (!removals.length) return
   let kept = 0
   for (const edit of edits) {
-    if (!replaced.has(edit))
-      edits[kept++] = edit
+    if (!replaced.has(edit)) edits[kept++] = edit
   }
   edits.length = kept
-  for (const removal of removals)
-    edits.push(removal)
+  for (const removal of removals) edits.push(removal)
 }
 
 /**
@@ -781,15 +751,14 @@ const MUST_RUN_AFTER = new Set([
 function assertTransformerOrder(uno: UnoGenerator<any>, self: SourceCodeTransformer) {
   const transformers = uno.config.transformers ?? []
   const index = transformers.indexOf(self)
-  if (index < 0)
-    return
+  if (index < 0) return
   const before = transformers
     .slice(0, index)
     .filter(t => (t.enforce ?? 'default') === 'pre' && MUST_RUN_AFTER.has(t.name))
   if (before.length) {
     throw new Error(
-      `[unocss-build-themes] ${before.map(t => `"${t.name}"`).join(', ')} must come after transformerBuildThemes() in \`transformers\`, `
-      + 'or it sees the classes of every theme.',
+      `[unocss-build-themes] ${before.map(t => `"${t.name}"`).join(', ')} must come after transformerBuildThemes() in \`transformers\`, ` +
+        'or it sees the classes of every theme.',
     )
   }
 }
@@ -807,8 +776,8 @@ async function assertNoVariantCollision(uno: UnoGenerator<any>, names: string[])
   }
   if (collisions.length) {
     throw new Error(
-      `[unocss-build-themes] Facet values collide with registered variants: ${collisions.join('; ')}. `
-      + 'The transformer would strip those variants from your classes. Rename those values.',
+      `[unocss-build-themes] Facet values collide with registered variants: ${collisions.join('; ')}. ` +
+        'The transformer would strip those variants from your classes. Rename those values.',
     )
   }
 }
@@ -824,7 +793,7 @@ export function variantBuildThemes(options: TransformerBuildThemesOptions): Vari
     const prefix = `${name}:`
     return {
       name: `${VARIANT_NAME_PREFIX}${name}`,
-      match: matcher => matcher.startsWith(prefix) ? { matcher: matcher.slice(prefix.length) } : undefined,
+      match: matcher => (matcher.startsWith(prefix) ? { matcher: matcher.slice(prefix.length) } : undefined),
       autocomplete: prefix,
     }
   })
