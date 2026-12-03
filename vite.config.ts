@@ -16,6 +16,9 @@ export default defineConfig({
     dts: true,
     exports: true,
     failOnWarn: true,
+    // Declarations are built with TypeScript 7 (tsgo), which tsdown still flags
+    // as experimental. Only that notice is let through; other warnings fail the build.
+    suppressWarnings: ['TypeScript Go is experimental. Some options will be unavailable.'],
     publint: 'ci-only',
     attw: {
       enabled: 'ci-only',
