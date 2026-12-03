@@ -50,6 +50,8 @@
   "devDependencies": {
     "@antfu/eslint-config": "^9.5.1",
     "@arethetypeswrong/core": "^0.18.5",
+    "@eslint/js": "^10.0.1",
+    "@stylistic/eslint-plugin": "^6.0.1",
     "@types/node": "^26.6.11",
     "@unocss/core": "^66.13.0",
     "@unocss/preset-attributify": "^66.13.0",
@@ -64,6 +66,7 @@
     "publint": "^0.3.25",
     "tsdown": "^0.23.8",
     "typescript": "6.0.3",
+    "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2"
   }
 }
