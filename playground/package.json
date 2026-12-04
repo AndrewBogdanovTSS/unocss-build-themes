@@ -9,7 +9,7 @@
     "compare": "node compare.mjs"
   },
   "devDependencies": {
-    "unocss": "^66.13.0",
+    "unocss": "^66.13.1",
     "unocss-build-themes": "workspace:*",
     "vite": "catalog:",
     "vite-plus": "catalog:"
