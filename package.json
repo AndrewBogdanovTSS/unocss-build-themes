@@ -45,7 +45,7 @@
   },
   "devDependencies": {
     "@arethetypeswrong/core": "^0.18.5",
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@unocss/core": "^66.13.1",
     "@unocss/preset-attributify": "^66.13.1",
     "@unocss/preset-mini": "^66.13.1",
