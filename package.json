@@ -54,7 +54,7 @@
     "@unocss/transformer-directives": "^66.14.0",
     "@unocss/transformer-variant-group": "^66.14.0",
     "bumpp": "^12.3.0",
-    "magic-string": "^1.4.5",
+    "magic-string": "^1.5.1",
     "publint": "^0.3.25",
     "typescript": "7.1.1-rc",
     "vite-plus": "catalog:"
